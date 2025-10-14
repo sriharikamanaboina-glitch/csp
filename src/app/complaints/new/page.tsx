@@ -48,6 +48,7 @@ export default function NewComplaintPage() {
   const [selectedLang, setSelectedLang] = useState("en-IN");
   
   const recognitionRef = useRef<any>(null);
+  const listeningToastIdRef = useRef<string | null>(null);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -120,6 +121,13 @@ export default function NewComplaintPage() {
     if (isListening) {
       recognitionRef.current?.stop();
       setIsListening(null);
+      if(listeningToastIdRef.current) {
+        toast({
+            id: listeningToastIdRef.current,
+            title: "Stopped listening.",
+            description: "Mic was turned off.",
+        });
+      }
       return;
     }
 
@@ -130,22 +138,41 @@ export default function NewComplaintPage() {
 
     recognition.onstart = () => {
       setIsListening(targetField);
-      toast({ title: `Listening for ${targetField.replace(/([A-Z])/g, ' $1')}...` });
+      const { id } = toast({ 
+          title: `Listening for ${targetField.replace(/([A-Z])/g, ' $1')}...`,
+          description: "Speak into your microphone now."
+      });
+      listeningToastIdRef.current = id;
     };
 
     recognition.onend = () => {
-      setIsListening(null);
-      // It's better to show 'Finished listening' only if it wasn't successful
-      // The onresult handler will give more specific feedback
+        setIsListening(null);
+        if(listeningToastIdRef.current){
+             toast({
+                id: listeningToastIdRef.current,
+                title: "Finished listening.",
+            });
+            listeningToastIdRef.current = null;
+        }
     };
 
     recognition.onerror = (event: any) => {
       setIsListening(null);
-      toast({
-        variant: 'destructive',
-        title: 'Speech recognition error',
-        description: event.error === 'no-speech' ? 'No speech was detected.' : event.error,
-      });
+      if(listeningToastIdRef.current){
+        toast({
+            id: listeningToastIdRef.current,
+            variant: 'destructive',
+            title: 'Speech recognition error',
+            description: event.error === 'no-speech' ? 'No speech was detected.' : event.error,
+        });
+        listeningToastIdRef.current = null;
+      } else {
+        toast({
+            variant: 'destructive',
+            title: 'Speech recognition error',
+            description: event.error === 'no-speech' ? 'No speech was detected.' : event.error,
+        });
+      }
     };
 
     recognition.onresult = async (event: any) => {
@@ -159,7 +186,6 @@ export default function NewComplaintPage() {
         return;
       }
       
-      setIsListening(null); // Stop listening animation
       setIsTranslating(targetField);
       
       try {
