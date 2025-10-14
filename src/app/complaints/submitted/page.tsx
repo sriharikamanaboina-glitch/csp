@@ -10,12 +10,13 @@ import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
 
 interface ComplaintData {
+  id: string;
   name: string;
   issueType: string;
   description: string;
   location: string;
   photo?: string | null;
-  submittedAt: string;
+  submittedOn: string;
   status: string;
 }
 
@@ -24,15 +25,17 @@ export default function SubmittedPage() {
   const [complaintData, setComplaintData] = useState<ComplaintData | null>(null);
 
   useEffect(() => {
-    const data = sessionStorage.getItem('complaintData');
-    if (data) {
-      const parsedData = JSON.parse(data);
+    const submittedId = sessionStorage.getItem('submittedComplaintId');
+    const allComplaints: ComplaintData[] = JSON.parse(localStorage.getItem('complaints') || '[]');
+    const currentComplaint = allComplaints.find(c => c.id === submittedId);
+
+    if (currentComplaint) {
       setComplaintData({
-        ...parsedData,
-        submittedAt: new Date().toLocaleString(),
+        ...currentComplaint,
+        submittedAt: new Date(currentComplaint.submittedOn).toLocaleString(),
       });
-      // Clear the data from session storage after reading it
-      // sessionStorage.removeItem('complaintData');
+      // Optionally clear the ID from session storage
+      // sessionStorage.removeItem('submittedComplaintId');
     } else {
       // If there's no data, redirect to the new complaint page
       router.push('/complaints/new');
@@ -104,7 +107,7 @@ export default function SubmittedPage() {
               </div>
             )}
              <div className="text-xs text-muted-foreground pt-4 border-t mt-4">
-              Submitted on: {complaintData.submittedAt}
+              Submitted on: {new Date(complaintData.submittedOn).toLocaleString()}
             </div>
           </div>
         </CardContent>
@@ -126,7 +129,7 @@ export default function SubmittedPage() {
         }
       `}</style>
        <div className="max-w-3xl mx-auto mt-6 text-center print:hidden">
-          <Button onClick={() => router.push('/')}>Back to Home</Button>
+          <Button onClick={() => router.push('/complaints')}>View All Complaints</Button>
         </div>
     </div>
   );

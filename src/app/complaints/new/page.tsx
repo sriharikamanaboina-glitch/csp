@@ -32,16 +32,22 @@ export default function NewComplaintPage() {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const complaintData = {
+      id: Date.now().toString(), // Simple unique ID
       name: formData.get('name') as string,
       issueType: formData.get('issue-type') as string,
       description: description,
       location: location,
       photo: photoPreview,
-      status: 'Received', // Add initial status
+      status: 'Received',
+      submittedOn: new Date().toISOString().split('T')[0],
     };
 
-    // Store complaint data in session storage to pass to confirmation page
-    sessionStorage.setItem('complaintData', JSON.stringify(complaintData));
+    // Store in local storage
+    const existingComplaints = JSON.parse(localStorage.getItem('complaints') || '[]');
+    localStorage.setItem('complaints', JSON.stringify([complaintData, ...existingComplaints]));
+
+    // Pass just the ID to the confirmation page via session storage
+    sessionStorage.setItem('submittedComplaintId', complaintData.id);
 
     toast({
       title: "Complaint Submitted",

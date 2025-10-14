@@ -1,4 +1,7 @@
 
+'use client';
+
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -6,18 +9,35 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Megaphone } from "lucide-react";
 
-// Mock data for complaints
-const complaints = [
-  { id: '1', issueType: 'Water Supply', description: 'No water for the past 3 days.', status: 'Received', submittedOn: '2024-07-28' },
+interface Complaint {
+  id: string;
+  issueType: string;
+  description: string;
+  status: string;
+  submittedOn: string;
+}
+
+// Mock data for initial complaints, will be supplemented by local storage
+const initialComplaints: Complaint[] = [
   { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27' },
   { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25' },
 ];
 
 export default function ComplaintsPage() {
+  const [complaints, setComplaints] = useState<Complaint[]>([]);
+
+  useEffect(() => {
+    // This code runs only on the client, after the component mounts
+    const storedComplaints: Complaint[] = JSON.parse(localStorage.getItem('complaints') || '[]');
+    // Combine initial mock data with stored data, ensuring no duplicates
+    const combined = [...storedComplaints, ...initialComplaints.filter(ic => !storedComplaints.find(sc => sc.id === ic.id))];
+    setComplaints(combined);
+  }, []);
+
   const getStatusVariant = (status: string) => {
     switch (status) {
       case 'Resolved':
-        return 'default';
+        return 'default'; // Using default for green-like color
       case 'In Progress':
         return 'secondary';
       case 'Received':
@@ -62,18 +82,24 @@ export default function ComplaintsPage() {
                 </TableRow>
               </TableHeader>
               <TableBody>
-                {complaints.map((complaint) => (
-                  <TableRow key={complaint.id}>
-                    <TableCell>{complaint.issueType}</TableCell>
-                    <TableCell className="max-w-sm truncate">{complaint.description}</TableCell>
-                    <TableCell>{complaint.submittedOn}</TableCell>
-                    <TableCell>
-                      <Badge variant={getStatusVariant(complaint.status)}>
-                        {complaint.status}
-                      </Badge>
-                    </TableCell>
+                {complaints.length > 0 ? (
+                  complaints.map((complaint) => (
+                    <TableRow key={complaint.id}>
+                      <TableCell>{complaint.issueType}</TableCell>
+                      <TableCell className="max-w-sm truncate">{complaint.description}</TableCell>
+                      <TableCell>{complaint.submittedOn}</TableCell>
+                      <TableCell>
+                        <Badge variant={getStatusVariant(complaint.status)}>
+                          {complaint.status}
+                        </Badge>
+                      </TableCell>
+                    </TableRow>
+                  ))
+                ) : (
+                  <TableRow>
+                    <TableCell colSpan={4} className="text-center">No complaints submitted yet.</TableCell>
                   </TableRow>
-                ))}
+                )}
               </TableBody>
             </Table>
           </CardContent>
