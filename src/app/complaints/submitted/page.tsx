@@ -8,6 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/com
 import { Printer } from 'lucide-react';
 import Image from 'next/image';
 import { Badge } from '@/components/ui/badge';
+import { format } from 'date-fns';
 
 interface ComplaintData {
   id: string;
@@ -26,18 +27,18 @@ export default function SubmittedPage() {
 
   useEffect(() => {
     const submittedId = sessionStorage.getItem('submittedComplaintId');
+    if (!submittedId) {
+      router.push('/complaints/new');
+      return;
+    }
+    
     const allComplaints: ComplaintData[] = JSON.parse(localStorage.getItem('complaints') || '[]');
     const currentComplaint = allComplaints.find(c => c.id === submittedId);
 
     if (currentComplaint) {
-      setComplaintData({
-        ...currentComplaint,
-        submittedAt: new Date(currentComplaint.submittedOn).toLocaleString(),
-      });
-      // Optionally clear the ID from session storage
+      setComplaintData(currentComplaint);
       // sessionStorage.removeItem('submittedComplaintId');
     } else {
-      // If there's no data, redirect to the new complaint page
       router.push('/complaints/new');
     }
   }, [router]);
@@ -107,7 +108,7 @@ export default function SubmittedPage() {
               </div>
             )}
              <div className="text-xs text-muted-foreground pt-4 border-t mt-4">
-              Submitted on: {new Date(complaintData.submittedOn).toLocaleString()}
+              Submitted on: {format(new Date(complaintData.submittedOn), 'PPp')}
             </div>
           </div>
         </CardContent>
@@ -134,3 +135,5 @@ export default function SubmittedPage() {
     </div>
   );
 }
+
+    

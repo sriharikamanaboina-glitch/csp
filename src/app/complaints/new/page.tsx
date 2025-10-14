@@ -17,6 +17,20 @@ import { translateComplaintDescription } from "@/ai/flows/translate-complaint-de
 
 type TargetField = "name" | "issueType" | "description";
 
+const indianLanguages = [
+  { value: "en-IN", label: "English (India)" },
+  { value: "hi-IN", label: "Hindi" },
+  { value: "bn-IN", label: "Bengali" },
+  { value: "te-IN", label: "Telugu" },
+  { value: "mr-IN", label: "Marathi" },
+  { value: "ta-IN", label: "Tamil" },
+  { value: "gu-IN", label: "Gujarati" },
+  { value: "kn-IN", label: "Kannada" },
+  { value: "ml-IN", label: "Malayalam" },
+  { value: "pa-IN", label: "Punjabi" },
+  { value: "ur-IN", label: "Urdu" },
+];
+
 export default function NewComplaintPage() {
   const { toast } = useToast();
   const router = useRouter();
@@ -31,6 +45,7 @@ export default function NewComplaintPage() {
   const [description, setDescription] = useState("");
   const [location, setLocation] = useState("");
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
+  const [selectedLang, setSelectedLang] = useState("en-IN");
   
   const recognitionRef = useRef<any>(null);
 
@@ -45,7 +60,7 @@ export default function NewComplaintPage() {
       location: location,
       photo: photoPreview,
       status: 'Received',
-      submittedOn: new Date().toISOString().split('T')[0],
+      submittedOn: new Date().toISOString(),
     };
 
     // Store in local storage
@@ -111,7 +126,7 @@ export default function NewComplaintPage() {
     const recognition = new (window as any).webkitSpeechRecognition();
     recognition.continuous = false;
     recognition.interimResults = false;
-    recognition.lang = 'en-US'; // We will translate from any language later
+    recognition.lang = selectedLang;
 
     recognition.onstart = () => {
       setIsListening(targetField);
@@ -243,6 +258,20 @@ export default function NewComplaintPage() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
+               <div className="space-y-2">
+                <Label htmlFor="language">Voice Input Language</Label>
+                <Select value={selectedLang} onValueChange={setSelectedLang}>
+                  <SelectTrigger id="language">
+                    <SelectValue placeholder="Select language" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {indianLanguages.map(lang => (
+                      <SelectItem key={lang.value} value={lang.value}>{lang.label}</SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                 <CardDescription>Select your language before using the microphone.</CardDescription>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
                 <div className="relative">

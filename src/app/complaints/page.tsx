@@ -8,6 +8,7 @@ import { Badge } from "@/components/ui/badge";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { Megaphone } from "lucide-react";
+import { format } from 'date-fns';
 
 interface Complaint {
   id: string;
@@ -19,8 +20,8 @@ interface Complaint {
 
 // Mock data for initial complaints, will be supplemented by local storage
 const initialComplaints: Complaint[] = [
-  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27' },
-  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25' },
+  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z' },
+  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25T17:30:00.000Z' },
 ];
 
 export default function ComplaintsPage() {
@@ -31,6 +32,10 @@ export default function ComplaintsPage() {
     const storedComplaints: Complaint[] = JSON.parse(localStorage.getItem('complaints') || '[]');
     // Combine initial mock data with stored data, ensuring no duplicates
     const combined = [...storedComplaints, ...initialComplaints.filter(ic => !storedComplaints.find(sc => sc.id === ic.id))];
+    
+    // Sort by submission date, most recent first
+    combined.sort((a, b) => new Date(b.submittedOn).getTime() - new Date(a.submittedOn).getTime());
+
     setComplaints(combined);
   }, []);
 
@@ -87,7 +92,7 @@ export default function ComplaintsPage() {
                     <TableRow key={complaint.id}>
                       <TableCell>{complaint.issueType}</TableCell>
                       <TableCell className="max-w-sm truncate">{complaint.description}</TableCell>
-                      <TableCell>{complaint.submittedOn}</TableCell>
+                      <TableCell>{format(new Date(complaint.submittedOn), 'PPp')}</TableCell>
                       <TableCell>
                         <Badge variant={getStatusVariant(complaint.status)}>
                           {complaint.status}
@@ -108,3 +113,5 @@ export default function ComplaintsPage() {
     </div>
   );
 }
+
+    
