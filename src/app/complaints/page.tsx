@@ -1,0 +1,71 @@
+
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+import Link from "next/link";
+import { Button } from "@/components/ui/button";
+import { Megaphone } from "lucide-react";
+
+// Mock data for complaints
+const complaints = [
+  { id: '1', issueType: 'Water Supply', description: 'No water for the past 3 days.', status: 'Pending', submittedOn: '2024-07-28' },
+  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27' },
+  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25' },
+];
+
+export default function ComplaintsPage() {
+  return (
+    <div className="flex flex-col min-h-screen bg-background">
+      <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
+        <div className="container flex h-14 items-center">
+          <Link href="/" className="flex items-center gap-2 font-bold" prefetch={false}>
+            <Megaphone className="h-6 w-6" />
+            <span className="">Complaint Hub</span>
+          </Link>
+          <nav className="ml-auto flex items-center gap-4 sm:gap-6">
+            <Link href="/complaints/new" className="text-sm font-medium hover:underline underline-offset-4" prefetch={false}>
+              Submit Complaint
+            </Link>
+            <Link href="/complaints" className="text-sm font-medium hover:underline underline-offset-4" prefetch={false}>
+              View Complaints
+            </Link>
+          </nav>
+        </div>
+      </header>
+      <main className="flex-1 container py-8">
+        <Card>
+          <CardHeader>
+            <CardTitle>Complaint Status</CardTitle>
+            <CardDescription>Here is a list of all submitted complaints and their current status.</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Issue Type</TableHead>
+                  <TableHead>Description</TableHead>
+                  <TableHead>Submitted On</TableHead>
+                  <TableHead>Status</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {complaints.map((complaint) => (
+                  <TableRow key={complaint.id}>
+                    <TableCell>{complaint.issueType}</TableCell>
+                    <TableCell className="max-w-sm truncate">{complaint.description}</TableCell>
+                    <TableCell>{complaint.submittedOn}</TableCell>
+                    <TableCell>
+                      <Badge variant={complaint.status === 'Resolved' ? 'default' : complaint.status === 'In Progress' ? 'secondary' : 'destructive'}>
+                        {complaint.status}
+                      </Badge>
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </main>
+    </div>
+  );
+}
