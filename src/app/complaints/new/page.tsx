@@ -7,18 +7,24 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Megaphone, Mic, MapPin, Upload, X } from "lucide-react";
+import { Megaphone, Mic, MapPin, Upload, X, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { useState } from "react";
+import { useState, useRef } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { translateComplaintDescription } from "@/ai/flows/translate-complaint-description";
 
 export default function NewComplaintPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [isListening, setIsListening] = useState(false);
+  const [description, setDescription] = useState("");
+  const [isTranslating, setIsTranslating] = useState(false);
+  
+  const recognitionRef = useRef<any>(null);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -26,7 +32,7 @@ export default function NewComplaintPage() {
     const complaintData = {
       name: formData.get('name') as string,
       issueType: formData.get('issue-type') as string,
-      description: formData.get('description') as string,
+      description: description,
       location: formData.get('location') as string,
       photo: photoPreview,
       status: 'Received', // Add initial status
@@ -71,6 +77,74 @@ export default function NewComplaintPage() {
       fileInput.value = "";
     }
   }
+
+  const handleMicClick = () => {
+    if (!('webkitSpeechRecognition' in window)) {
+      toast({
+        variant: 'destructive',
+        title: 'Browser not supported',
+        description: 'Speech recognition is not supported in your browser.',
+      });
+      return;
+    }
+
+    if (isListening) {
+      recognitionRef.current?.stop();
+      setIsListening(false);
+      return;
+    }
+
+    const recognition = new (window as any).webkitSpeechRecognition();
+    recognition.continuous = false;
+    recognition.interimResults = false;
+    recognition.lang = 'en-US'; // We will translate from any language later
+
+    recognition.onstart = () => {
+      setIsListening(true);
+      toast({ title: 'Listening...' });
+    };
+
+    recognition.onend = () => {
+      setIsListening(false);
+      toast({ title: 'Finished listening.' });
+    };
+
+    recognition.onerror = (event: any) => {
+      setIsListening(false);
+      toast({
+        variant: 'destructive',
+        title: 'Speech recognition error',
+        description: event.error,
+      });
+    };
+
+    recognition.onresult = async (event: any) => {
+      const transcript = event.results[0][0].transcript;
+      setIsTranslating(true);
+      try {
+        const { translatedText } = await translateComplaintDescription({ text: transcript });
+        setDescription(translatedText);
+        toast({
+          title: "Text translated",
+          description: "Your description has been translated to English."
+        })
+      } catch (error) {
+        console.error("Translation error:", error);
+        setDescription(transcript); // Fallback to original transcript
+        toast({
+          variant: "destructive",
+          title: "Translation failed",
+          description: "Could not translate the text. Using original transcript."
+        })
+      } finally {
+        setIsTranslating(false);
+      }
+    };
+    
+    recognition.start();
+    recognitionRef.current = recognition;
+  };
+
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -120,11 +194,25 @@ export default function NewComplaintPage() {
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <div className="relative">
-                  <Textarea id="description" name="description" placeholder="Please describe the issue in detail." className="pr-10" required />
-                  <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2">
-                    <Mic className="h-4 w-4" />
+                  <Textarea 
+                    id="description" 
+                    name="description" 
+                    placeholder="Please describe the issue in detail." 
+                    className="pr-10" 
+                    required 
+                    value={description}
+                    onChange={(e) => setDescription(e.target.value)}
+                  />
+                  <Button type="button" variant={isListening ? "destructive" : "ghost"} size="icon" className="absolute top-2 right-2" onClick={handleMicClick}>
+                    {isListening ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
                   </Button>
                 </div>
+                 {isTranslating && (
+                  <div className="flex items-center text-sm text-muted-foreground mt-2">
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Translating...
+                  </div>
+                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="location">Location</Label>
@@ -156,7 +244,9 @@ export default function NewComplaintPage() {
                   </div>
                 )}
               </div>
-              <Button type="submit" className="w-full">Submit Complaint</Button>
+              <Button type="submit" className="w-full" disabled={isTranslating}>
+                {isTranslating ? 'Translating, please wait...' : 'Submit Complaint'}
+              </Button>
             </form>
           </CardContent>
         </Card>
@@ -164,3 +254,5 @@ export default function NewComplaintPage() {
     </div>
   );
 }
+
+    
