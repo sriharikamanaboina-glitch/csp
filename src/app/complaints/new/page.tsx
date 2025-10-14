@@ -7,14 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Megaphone, Mic, MapPin, Upload, X, Loader2 } from "lucide-react";
+import { Megaphone, Mic, MapPin, Upload, X, Loader2, Camera, Video, FlipHorizontal } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { useState, useRef, useMemo } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { translateComplaintDescription } from "@/ai/flows/translate-complaint-description";
 import { translations } from "./translations";
+import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 
 type TargetField = "name" | "issueType" | "description";
 
@@ -52,6 +53,90 @@ export default function NewComplaintPage() {
   const listeningToastIdRef = useRef<string | null>(null);
 
   const t = useMemo(() => translations[selectedLang] || translations['en-IN'], [selectedLang]);
+
+  const [showCamera, setShowCamera] = useState(false);
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | undefined>(undefined);
+  const videoRef = useRef<HTMLVideoElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+
+  useEffect(() => {
+    return () => {
+      // Cleanup stream when component unmounts
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+      }
+    };
+  }, []);
+
+  const handleCameraClick = async () => {
+     if (showCamera) {
+      setShowCamera(false);
+       if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
+      return;
+    }
+
+    setShowCamera(true);
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      toast({
+        variant: 'destructive',
+        title: 'Camera not supported',
+        description: 'Your browser does not support camera access.',
+      });
+      setHasCameraPermission(false);
+      return;
+    }
+
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+      setHasCameraPermission(true);
+      streamRef.current = stream;
+      if (videoRef.current) {
+        videoRef.current.srcObject = stream;
+      }
+    } catch (error) {
+      console.error('Error accessing camera:', error);
+      setHasCameraPermission(false);
+      setShowCamera(false);
+      toast({
+        variant: 'destructive',
+        title: 'Camera Access Denied',
+        description: 'Please enable camera permissions in your browser settings.',
+      });
+    }
+  };
+  
+  const handleTakePhoto = () => {
+    if (videoRef.current && canvasRef.current) {
+      const video = videoRef.current;
+      const canvas = canvasRef.current;
+      canvas.width = video.videoWidth;
+      canvas.height = video.videoHeight;
+      const context = canvas.getContext('2d');
+      context?.drawImage(video, 0, 0, video.videoWidth, video.videoHeight);
+      
+      const dataUrl = canvas.toDataURL('image/jpeg');
+      setPhotoPreview(dataUrl);
+
+      // Convert data URL to file
+      fetch(dataUrl)
+        .then(res => res.blob())
+        .then(blob => {
+          const file = new File([blob], "camera-photo.jpg", { type: "image/jpeg" });
+          setPhoto(file);
+        });
+
+      // Stop camera and hide view
+      setShowCamera(false);
+      if (streamRef.current) {
+        streamRef.current.getTracks().forEach(track => track.stop());
+        streamRef.current = null;
+      }
+    }
+  };
 
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
@@ -194,7 +279,6 @@ export default function NewComplaintPage() {
       
       try {
         let translatedText = transcript;
-        // Only translate if the source language is not English
         if (selectedLang !== 'en-IN') {
            const result = await translateComplaintDescription({ text: transcript });
            translatedText = result.translatedText;
@@ -209,7 +293,6 @@ export default function NewComplaintPage() {
             setName(translatedText);
             break;
           case 'issueType':
-            // Try to match the translated text to a valid issue type
             const validTypes = ["Water Supply", "Electricity", "Roads", "Waste Management", "Other"];
             const matchedType = validTypes.find(t => translatedText.toLowerCase().includes(t.toLowerCase()));
             setIssueType(matchedType || "Other");
@@ -221,7 +304,6 @@ export default function NewComplaintPage() {
 
       } catch (error) {
         console.error("Translation error:", error);
-         // Fallback to original transcript if translation fails
          switch (targetField) {
           case 'name':
             setName(transcript);
@@ -410,14 +492,40 @@ export default function NewComplaintPage() {
                       <X className="h-4 w-4" />
                     </Button>
                   </div>
+                ) : showCamera ? (
+                   <div className="space-y-2">
+                     <video ref={videoRef} className="w-full aspect-video rounded-md bg-muted" autoPlay muted playsInline />
+                     {hasCameraPermission === false && (
+                        <Alert variant="destructive">
+                            <AlertTitle>Camera Access Denied</AlertTitle>
+                            <AlertDescription>
+                                Please allow camera access in your browser settings to use this feature.
+                            </AlertDescription>
+                        </Alert>
+                     )}
+                     <div className="flex gap-2 justify-center">
+                        <Button type="button" onClick={handleTakePhoto} disabled={hasCameraPermission !== true}>
+                            <Camera className="mr-2 h-4 w-4"/>
+                            Take Photo
+                        </Button>
+                        <Button type="button" variant="ghost" onClick={handleCameraClick}>
+                            Cancel
+                        </Button>
+                     </div>
+                   </div>
                 ) : (
                   <div className="relative border-2 border-dashed border-muted-foreground/50 rounded-lg p-6 flex flex-col items-center justify-center text-center">
                     <Upload className="w-8 h-8 text-muted-foreground" />
                     <p className="text-sm text-muted-foreground mt-2">{t.uploadHint}</p>
                     <p className="text-xs text-muted-foreground mt-1">{t.fileTypes}</p>
                     <Input id="photo" type="file" accept="image/png, image/jpeg, image/gif" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handlePhotoChange} />
+                     <Button type="button" variant="outline" size="sm" className="absolute bottom-4" onClick={handleCameraClick}>
+                        <Camera className="mr-2 h-4 w-4"/>
+                        Use Camera
+                    </Button>
                   </div>
                 )}
+                 <canvas ref={canvasRef} className="hidden" />
               </div>
               <Button type="submit" className="w-full" disabled={!!isTranslating || isFetchingLocation}>
                 {isTranslating ? t.submitButtonTranslating : isFetchingLocation ? t.submitButtonFetchingLocation : t.submitButton}
@@ -429,3 +537,5 @@ export default function NewComplaintPage() {
     </div>
   );
 }
+
+    
