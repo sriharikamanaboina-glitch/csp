@@ -23,6 +23,8 @@ export default function NewComplaintPage() {
   const [isListening, setIsListening] = useState(false);
   const [description, setDescription] = useState("");
   const [isTranslating, setIsTranslating] = useState(false);
+  const [location, setLocation] = useState("");
+  const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   
   const recognitionRef = useRef<any>(null);
 
@@ -33,7 +35,7 @@ export default function NewComplaintPage() {
       name: formData.get('name') as string,
       issueType: formData.get('issue-type') as string,
       description: description,
-      location: formData.get('location') as string,
+      location: location,
       photo: photoPreview,
       status: 'Received', // Add initial status
     };
@@ -145,6 +147,39 @@ export default function NewComplaintPage() {
     recognitionRef.current = recognition;
   };
 
+  const handleLocationClick = () => {
+    if (navigator.geolocation) {
+      setIsFetchingLocation(true);
+      navigator.geolocation.getCurrentPosition(
+        (position) => {
+          const { latitude, longitude } = position.coords;
+          const locationString = `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`;
+          setLocation(locationString);
+          setIsFetchingLocation(false);
+          toast({
+            title: "Location detected",
+            description: "Your current location has been filled in.",
+          });
+        },
+        (error) => {
+          setIsFetchingLocation(false);
+          toast({
+            variant: "destructive",
+            title: "Location error",
+            description: "Could not retrieve your location. Please enter it manually.",
+          });
+          console.error("Geolocation error:", error);
+        }
+      );
+    } else {
+      toast({
+        variant: "destructive",
+        title: "Geolocation not supported",
+        description: "Your browser does not support geolocation.",
+      });
+    }
+  };
+
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -217,13 +252,25 @@ export default function NewComplaintPage() {
               <div className="space-y-2">
                 <Label htmlFor="location">Location</Label>
                 <div className="relative">
-                  <Input id="location" name="location" placeholder="Enter location or use map" className="pr-10" required />
-                  <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1 h-8 w-8">
-                    <MapPin className="h-4 w-4" />
+                  <Input 
+                    id="location" 
+                    name="location" 
+                    placeholder="Enter location or use map" 
+                    className="pr-10" 
+                    required 
+                    value={location}
+                    onChange={(e) => setLocation(e.target.value)}
+                  />
+                  <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1 h-8 w-8" onClick={handleLocationClick}>
+                    {isFetchingLocation ? <Loader2 className="h-4 w-4 animate-spin" /> : <MapPin className="h-4 w-4" />}
                   </Button>
                 </div>
                  <div className="h-64 bg-muted rounded-md mt-2 flex items-center justify-center">
-                  <p className="text-muted-foreground">Map will be here</p>
+                   {location ? (
+                    <p className="text-muted-foreground">Location captured: {location}</p>
+                   ) : (
+                    <p className="text-muted-foreground">Map will be here</p>
+                   )}
                 </div>
               </div>
               <div className="space-y-2">
@@ -244,8 +291,8 @@ export default function NewComplaintPage() {
                   </div>
                 )}
               </div>
-              <Button type="submit" className="w-full" disabled={isTranslating}>
-                {isTranslating ? 'Translating, please wait...' : 'Submit Complaint'}
+              <Button type="submit" className="w-full" disabled={isTranslating || isFetchingLocation}>
+                {isTranslating ? 'Translating, please wait...' : isFetchingLocation ? 'Getting location...' : 'Submit Complaint'}
               </Button>
             </form>
           </CardContent>
@@ -254,5 +301,3 @@ export default function NewComplaintPage() {
     </div>
   );
 }
-
-    
