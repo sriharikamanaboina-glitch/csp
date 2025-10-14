@@ -10,10 +10,11 @@ import { Textarea } from "@/components/ui/textarea";
 import { Megaphone, Mic, MapPin, Upload, X, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { translateComplaintDescription } from "@/ai/flows/translate-complaint-description";
+import { translations } from "./translations";
 
 type TargetField = "name" | "issueType" | "description";
 
@@ -49,6 +50,9 @@ export default function NewComplaintPage() {
   
   const recognitionRef = useRef<any>(null);
   const listeningToastIdRef = useRef<string | null>(null);
+
+  const t = useMemo(() => translations[selectedLang] || translations['en-IN'], [selectedLang]);
+
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -300,13 +304,13 @@ export default function NewComplaintPage() {
       <main className="flex-1 container py-8">
         <Card className="max-w-2xl mx-auto">
           <CardHeader>
-            <CardTitle>Submit a New Complaint</CardTitle>
-            <CardDescription>Please fill out the form below to submit your complaint.</CardDescription>
+            <CardTitle>{t.pageTitle}</CardTitle>
+            <CardDescription>{t.pageDescription}</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
                <div className="space-y-2">
-                <Label htmlFor="language">Voice Input Language</Label>
+                <Label htmlFor="language">{t.voiceInputLanguage}</Label>
                 <Select value={selectedLang} onValueChange={setSelectedLang}>
                   <SelectTrigger id="language">
                     <SelectValue placeholder="Select language" />
@@ -317,15 +321,15 @@ export default function NewComplaintPage() {
                     ))}
                   </SelectContent>
                 </Select>
-                 <CardDescription>Select your language before using the microphone.</CardDescription>
+                 <CardDescription>{t.languageHint}</CardDescription>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="name">Full Name</Label>
+                <Label htmlFor="name">{t.fullName}</Label>
                 <div className="relative">
                   <Input 
                     id="name" 
                     name="name" 
-                    placeholder="Enter your full name or use mic" 
+                    placeholder={t.fullNamePlaceholder}
                     required 
                     value={name}
                     onChange={(e) => setName(e.target.value)}
@@ -337,18 +341,18 @@ export default function NewComplaintPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="issue-type">Type of Issue</Label>
+                <Label htmlFor="issue-type">{t.issueType}</Label>
                 <div className="relative">
                   <Select name="issue-type" required value={issueType} onValueChange={setIssueType}>
                     <SelectTrigger id="issue-type">
-                      <SelectValue placeholder="Select issue type" />
+                      <SelectValue placeholder={t.issueTypePlaceholder} />
                     </SelectTrigger>
                     <SelectContent>
-                      <SelectItem value="Water Supply">Water Supply</SelectItem>
-                      <SelectItem value="Electricity">Electricity</SelectItem>
-                      <SelectItem value="Roads">Roads</SelectItem>
-                      <SelectItem value="Waste Management">Waste Management</SelectItem>
-                      <SelectItem value="Other">Other</SelectItem>
+                      <SelectItem value="Water Supply">{t.waterSupply}</SelectItem>
+                      <SelectItem value="Electricity">{t.electricity}</SelectItem>
+                      <SelectItem value="Roads">{t.roads}</SelectItem>
+                      <SelectItem value="Waste Management">{t.wasteManagement}</SelectItem>
+                      <SelectItem value="Other">{t.other}</SelectItem>
                     </SelectContent>
                   </Select>
                    <Button type="button" variant={isListening === 'issueType' ? "destructive" : "ghost"} size="icon" className="absolute top-1 right-10 h-8 w-8" onClick={() => handleMicClick('issueType')}>
@@ -357,12 +361,12 @@ export default function NewComplaintPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="description">Description</Label>
+                <Label htmlFor="description">{t.description}</Label>
                 <div className="relative">
                   <Textarea 
                     id="description" 
                     name="description" 
-                    placeholder="Please describe the issue in detail." 
+                    placeholder={t.descriptionPlaceholder}
                     className="pr-10" 
                     required 
                     value={description}
@@ -374,12 +378,12 @@ export default function NewComplaintPage() {
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="location">Location</Label>
+                <Label htmlFor="location">{t.location}</Label>
                 <div className="relative">
                   <Input 
                     id="location" 
                     name="location" 
-                    placeholder="Enter location or use map" 
+                    placeholder={t.locationPlaceholder} 
                     className="pr-10" 
                     required 
                     value={location}
@@ -391,14 +395,14 @@ export default function NewComplaintPage() {
                 </div>
                  <div className="h-64 bg-muted rounded-md mt-2 flex items-center justify-center">
                    {location ? (
-                    <p className="text-muted-foreground">Location captured: {location}</p>
+                    <p className="text-muted-foreground">{t.locationCaptured.replace('{location}', location)}</p>
                    ) : (
-                    <p className="text-muted-foreground">Map will be here</p>
+                    <p className="text-muted-foreground">{t.mapPlaceholder}</p>
                    )}
                 </div>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="photo">Upload Photo</Label>
+                <Label htmlFor="photo">{t.uploadPhoto}</Label>
                 {photoPreview ? (
                   <div className="relative">
                     <Image src={photoPreview} alt="Preview" width={500} height={300} className="rounded-md object-cover w-full h-auto max-h-64" />
@@ -409,14 +413,14 @@ export default function NewComplaintPage() {
                 ) : (
                   <div className="relative border-2 border-dashed border-muted-foreground/50 rounded-lg p-6 flex flex-col items-center justify-center text-center">
                     <Upload className="w-8 h-8 text-muted-foreground" />
-                    <p className="text-sm text-muted-foreground mt-2">Drag & drop or click to upload</p>
-                    <p className="text-xs text-muted-foreground mt-1">PNG, JPG, GIF up to 4MB</p>
+                    <p className="text-sm text-muted-foreground mt-2">{t.uploadHint}</p>
+                    <p className="text-xs text-muted-foreground mt-1">{t.fileTypes}</p>
                     <Input id="photo" type="file" accept="image/png, image/jpeg, image/gif" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handlePhotoChange} />
                   </div>
                 )}
               </div>
               <Button type="submit" className="w-full" disabled={!!isTranslating || isFetchingLocation}>
-                {isTranslating ? 'Translating, please wait...' : isFetchingLocation ? 'Getting location...' : 'Submit Complaint'}
+                {isTranslating ? t.submitButtonTranslating : isFetchingLocation ? t.submitButtonFetchingLocation : t.submitButton}
               </Button>
             </form>
           </CardContent>
