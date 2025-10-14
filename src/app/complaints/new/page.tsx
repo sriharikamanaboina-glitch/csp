@@ -135,7 +135,8 @@ export default function NewComplaintPage() {
 
     recognition.onend = () => {
       setIsListening(null);
-      toast({ title: 'Finished listening.' });
+      // It's better to show 'Finished listening' only if it wasn't successful
+      // The onresult handler will give more specific feedback
     };
 
     recognition.onerror = (event: any) => {
@@ -143,23 +144,44 @@ export default function NewComplaintPage() {
       toast({
         variant: 'destructive',
         title: 'Speech recognition error',
-        description: event.error,
+        description: event.error === 'no-speech' ? 'No speech was detected.' : event.error,
       });
     };
 
     recognition.onresult = async (event: any) => {
       const transcript = event.results[0][0].transcript;
+      if (!transcript) {
+        toast({
+          variant: 'destructive',
+          title: 'Could not hear you',
+          description: 'Please try speaking again.'
+        });
+        return;
+      }
+      
+      setIsListening(null); // Stop listening animation
       setIsTranslating(targetField);
+      
       try {
-        const { translatedText } = await translateComplaintDescription({ text: transcript });
+        let translatedText = transcript;
+        // Only translate if the source language is not English
+        if (selectedLang !== 'en-IN') {
+           const result = await translateComplaintDescription({ text: transcript });
+           translatedText = result.translatedText;
+           toast({
+             title: "Text translated",
+             description: `Your speech has been translated to English.`
+           });
+        }
         
         switch (targetField) {
           case 'name':
             setName(translatedText);
             break;
           case 'issueType':
+            // Try to match the translated text to a valid issue type
             const validTypes = ["Water Supply", "Electricity", "Roads", "Waste Management", "Other"];
-            const matchedType = validTypes.find(t => t.toLowerCase() === translatedText.toLowerCase().trim());
+            const matchedType = validTypes.find(t => translatedText.toLowerCase().includes(t.toLowerCase()));
             setIssueType(matchedType || "Other");
             break;
           case 'description':
@@ -167,18 +189,17 @@ export default function NewComplaintPage() {
             break;
         }
 
-        toast({
-          title: "Text translated",
-          description: `The ${targetField.replace(/([A-Z])/g, ' $1')} has been translated to English.`
-        })
       } catch (error) {
         console.error("Translation error:", error);
+         // Fallback to original transcript if translation fails
          switch (targetField) {
           case 'name':
             setName(transcript);
             break;
           case 'issueType':
-            setIssueType("Other");
+             const validTypes = ["Water Supply", "Electricity", "Roads", "Waste Management", "Other"];
+             const matchedType = validTypes.find(t => transcript.toLowerCase().includes(t.toLowerCase()));
+             setIssueType(matchedType || "Other");
             break;
           case 'description':
             setDescription(transcript);
@@ -188,7 +209,7 @@ export default function NewComplaintPage() {
           variant: "destructive",
           title: "Translation failed",
           description: "Could not translate the text. Using original transcript."
-        })
+        });
       } finally {
         setIsTranslating(null);
       }
@@ -325,12 +346,6 @@ export default function NewComplaintPage() {
                     {isListening === 'description' || isTranslating === 'description' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
                   </Button>
                 </div>
-                 {(isTranslating === 'name' || isTranslating === 'issueType' || isTranslating === 'description') && (
-                  <div className="flex items-center text-sm text-muted-foreground mt-2">
-                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                    Translating...
-                  </div>
-                )}
               </div>
               <div className="space-y-2">
                 <Label htmlFor="location">Location</Label>
