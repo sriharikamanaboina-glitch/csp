@@ -7,24 +7,39 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Megaphone, Mic, MapPin, Upload, X, Image as ImageIcon } from "lucide-react";
+import { Megaphone, Mic, MapPin, Upload, X } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useState } from "react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
 
 export default function NewComplaintPage() {
   const { toast } = useToast();
+  const router = useRouter();
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    // Placeholder for form submission logic
+    const formData = new FormData(event.currentTarget);
+    const complaintData = {
+      name: formData.get('name') as string,
+      issueType: formData.get('issue-type') as string,
+      description: formData.get('description') as string,
+      location: formData.get('location') as string,
+      photo: photoPreview,
+    };
+
+    // Store complaint data in session storage to pass to confirmation page
+    sessionStorage.setItem('complaintData', JSON.stringify(complaintData));
+
     toast({
       title: "Complaint Submitted",
-      description: "Thank you for your submission. We will look into it shortly.",
+      description: "Redirecting to confirmation page.",
     });
+
+    router.push('/complaints/submitted');
   };
 
   const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,8 +98,12 @@ export default function NewComplaintPage() {
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
+                <Label htmlFor="name">Full Name</Label>
+                <Input id="name" name="name" placeholder="Enter your full name" required />
+              </div>
+              <div className="space-y-2">
                 <Label htmlFor="issue-type">Type of Issue</Label>
-                <Select>
+                <Select name="issue-type">
                   <SelectTrigger id="issue-type">
                     <SelectValue placeholder="Select issue type" />
                   </SelectTrigger>
@@ -100,7 +119,7 @@ export default function NewComplaintPage() {
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
                 <div className="relative">
-                  <Textarea id="description" placeholder="Please describe the issue in detail." className="pr-10" />
+                  <Textarea id="description" name="description" placeholder="Please describe the issue in detail." className="pr-10" required />
                   <Button type="button" variant="ghost" size="icon" className="absolute top-2 right-2">
                     <Mic className="h-4 w-4" />
                   </Button>
@@ -109,7 +128,7 @@ export default function NewComplaintPage() {
               <div className="space-y-2">
                 <Label htmlFor="location">Location</Label>
                 <div className="relative">
-                  <Input id="location" placeholder="Enter location or use map" className="pr-10" />
+                  <Input id="location" name="location" placeholder="Enter location or use map" className="pr-10" required />
                   <Button type="button" variant="ghost" size="icon" className="absolute top-1 right-1 h-8 w-8">
                     <MapPin className="h-4 w-4" />
                   </Button>

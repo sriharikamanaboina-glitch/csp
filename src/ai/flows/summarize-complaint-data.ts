@@ -12,6 +12,7 @@ import {ai} from '@/ai/genkit';
 import {z} from 'genkit';
 
 const ComplaintDataSchema = z.object({
+  name: z.string().describe('The full name of the person submitting the complaint.'),
   issueType: z.string().describe('The type of issue reported in the complaint.'),
   description: z.string().describe('A detailed description of the complaint.'),
   location: z.string().describe('The location where the issue occurred.'),
@@ -36,6 +37,7 @@ const summarizeComplaintPrompt = ai.definePrompt({
 
   Given the following complaint data, generate a short, concise summary that highlights the key details of the complaint.
 
+  Submitted by: {{{name}}}
   Issue Type: {{{issueType}}}
   Description: {{{description}}}
   Location: {{{location}}}
