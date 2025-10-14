@@ -8,12 +8,25 @@ import { Megaphone } from "lucide-react";
 
 // Mock data for complaints
 const complaints = [
-  { id: '1', issueType: 'Water Supply', description: 'No water for the past 3 days.', status: 'Pending', submittedOn: '2024-07-28' },
+  { id: '1', issueType: 'Water Supply', description: 'No water for the past 3 days.', status: 'Received', submittedOn: '2024-07-28' },
   { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27' },
   { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25' },
 ];
 
 export default function ComplaintsPage() {
+  const getStatusVariant = (status: string) => {
+    switch (status) {
+      case 'Resolved':
+        return 'default';
+      case 'In Progress':
+        return 'secondary';
+      case 'Received':
+        return 'destructive'; // Using destructive for high visibility of new complaints
+      default:
+        return 'outline';
+    }
+  }
+  
   return (
     <div className="flex flex-col min-h-screen bg-background">
       <header className="sticky top-0 z-50 w-full border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
@@ -55,7 +68,7 @@ export default function ComplaintsPage() {
                     <TableCell className="max-w-sm truncate">{complaint.description}</TableCell>
                     <TableCell>{complaint.submittedOn}</TableCell>
                     <TableCell>
-                      <Badge variant={complaint.status === 'Resolved' ? 'default' : complaint.status === 'In Progress' ? 'secondary' : 'destructive'}>
+                      <Badge variant={getStatusVariant(complaint.status)}>
                         {complaint.status}
                       </Badge>
                     </TableCell>
