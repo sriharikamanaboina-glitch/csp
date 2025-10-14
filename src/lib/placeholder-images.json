@@ -1,3 +1,22 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "feature-1",
+      "description": "Abstract image representing speed",
+      "imageUrl": "https://picsum.photos/seed/fast/400/250",
+      "imageHint": "abstract speed"
+    },
+    {
+      "id": "feature-2",
+      "description": "Image representing nature and eco-friendliness",
+      "imageUrl": "https://picsum.photos/seed/eco/400/250",
+      "imageHint": "nature forest"
+    },
+    {
+      "id": "feature-3",
+      "description": "Abstract image representing security",
+      "imageUrl": "https://picsum.photos/seed/secure/400/250",
+      "imageHint": "abstract security"
+    }
+  ]
 }
