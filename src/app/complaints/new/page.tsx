@@ -15,14 +15,20 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { translateComplaintDescription } from "@/ai/flows/translate-complaint-description";
 
+type TargetField = "name" | "issueType" | "description";
+
 export default function NewComplaintPage() {
   const { toast } = useToast();
   const router = useRouter();
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
-  const [isListening, setIsListening] = useState(false);
+  
+  const [isListening, setIsListening] = useState<TargetField | null>(null);
+  const [isTranslating, setIsTranslating] = useState<TargetField | null>(null);
+
+  const [name, setName] = useState("");
+  const [issueType, setIssueType] = useState("");
   const [description, setDescription] = useState("");
-  const [isTranslating, setIsTranslating] = useState(false);
   const [location, setLocation] = useState("");
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   
@@ -30,11 +36,11 @@ export default function NewComplaintPage() {
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const formData = new FormData(event.currentTarget);
+    
     const complaintData = {
       id: Date.now().toString(), // Simple unique ID
-      name: formData.get('name') as string,
-      issueType: formData.get('issue-type') as string,
+      name: name,
+      issueType: issueType,
       description: description,
       location: location,
       photo: photoPreview,
@@ -86,7 +92,7 @@ export default function NewComplaintPage() {
     }
   }
 
-  const handleMicClick = () => {
+  const handleMicClick = (targetField: TargetField) => {
     if (!('webkitSpeechRecognition' in window)) {
       toast({
         variant: 'destructive',
@@ -98,7 +104,7 @@ export default function NewComplaintPage() {
 
     if (isListening) {
       recognitionRef.current?.stop();
-      setIsListening(false);
+      setIsListening(null);
       return;
     }
 
@@ -108,17 +114,17 @@ export default function NewComplaintPage() {
     recognition.lang = 'en-US'; // We will translate from any language later
 
     recognition.onstart = () => {
-      setIsListening(true);
-      toast({ title: 'Listening...' });
+      setIsListening(targetField);
+      toast({ title: `Listening for ${targetField.replace(/([A-Z])/g, ' $1')}...` });
     };
 
     recognition.onend = () => {
-      setIsListening(false);
+      setIsListening(null);
       toast({ title: 'Finished listening.' });
     };
 
     recognition.onerror = (event: any) => {
-      setIsListening(false);
+      setIsListening(null);
       toast({
         variant: 'destructive',
         title: 'Speech recognition error',
@@ -128,24 +134,48 @@ export default function NewComplaintPage() {
 
     recognition.onresult = async (event: any) => {
       const transcript = event.results[0][0].transcript;
-      setIsTranslating(true);
+      setIsTranslating(targetField);
       try {
         const { translatedText } = await translateComplaintDescription({ text: transcript });
-        setDescription(translatedText);
+        
+        switch (targetField) {
+          case 'name':
+            setName(translatedText);
+            break;
+          case 'issueType':
+            const validTypes = ["Water Supply", "Electricity", "Roads", "Waste Management", "Other"];
+            const matchedType = validTypes.find(t => t.toLowerCase() === translatedText.toLowerCase().trim());
+            setIssueType(matchedType || "Other");
+            break;
+          case 'description':
+            setDescription(translatedText);
+            break;
+        }
+
         toast({
           title: "Text translated",
-          description: "Your description has been translated to English."
+          description: `The ${targetField.replace(/([A-Z])/g, ' $1')} has been translated to English.`
         })
       } catch (error) {
         console.error("Translation error:", error);
-        setDescription(transcript); // Fallback to original transcript
+         switch (targetField) {
+          case 'name':
+            setName(transcript);
+            break;
+          case 'issueType':
+            setIssueType("Other");
+            break;
+          case 'description':
+            setDescription(transcript);
+            break;
+        }
         toast({
           variant: "destructive",
           title: "Translation failed",
           description: "Could not translate the text. Using original transcript."
         })
       } finally {
-        setIsTranslating(false);
+        setIsTranslating(null);
       }
     };
     
@@ -215,22 +245,40 @@ export default function NewComplaintPage() {
             <form onSubmit={handleSubmit} className="space-y-6">
               <div className="space-y-2">
                 <Label htmlFor="name">Full Name</Label>
-                <Input id="name" name="name" placeholder="Enter your full name" required />
+                <div className="relative">
+                  <Input 
+                    id="name" 
+                    name="name" 
+                    placeholder="Enter your full name or use mic" 
+                    required 
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className="pr-10"
+                  />
+                  <Button type="button" variant={isListening === 'name' ? "destructive" : "ghost"} size="icon" className="absolute top-1 right-1 h-8 w-8" onClick={() => handleMicClick('name')}>
+                    {isListening === 'name' || isTranslating === 'name' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
+                  </Button>
+                </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="issue-type">Type of Issue</Label>
-                <Select name="issue-type" required>
-                  <SelectTrigger id="issue-type">
-                    <SelectValue placeholder="Select issue type" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Water Supply">Water Supply</SelectItem>
-                    <SelectItem value="Electricity">Electricity</SelectItem>
-                    <SelectItem value="Roads">Roads</SelectItem>
-                    <SelectItem value="Waste Management">Waste Management</SelectItem>
-                    <SelectItem value="Other">Other</SelectItem>
-                  </SelectContent>
-                </Select>
+                <div className="relative">
+                  <Select name="issue-type" required value={issueType} onValueChange={setIssueType}>
+                    <SelectTrigger id="issue-type">
+                      <SelectValue placeholder="Select issue type" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="Water Supply">Water Supply</SelectItem>
+                      <SelectItem value="Electricity">Electricity</SelectItem>
+                      <SelectItem value="Roads">Roads</SelectItem>
+                      <SelectItem value="Waste Management">Waste Management</SelectItem>
+                      <SelectItem value="Other">Other</SelectItem>
+                    </SelectContent>
+                  </Select>
+                   <Button type="button" variant={isListening === 'issueType' ? "destructive" : "ghost"} size="icon" className="absolute top-1 right-10 h-8 w-8" onClick={() => handleMicClick('issueType')}>
+                    {isListening === 'issueType' || isTranslating === 'issueType' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
+                  </Button>
+                </div>
               </div>
               <div className="space-y-2">
                 <Label htmlFor="description">Description</Label>
@@ -244,11 +292,11 @@ export default function NewComplaintPage() {
                     value={description}
                     onChange={(e) => setDescription(e.target.value)}
                   />
-                  <Button type="button" variant={isListening ? "destructive" : "ghost"} size="icon" className="absolute top-2 right-2" onClick={handleMicClick}>
-                    {isListening ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
+                  <Button type="button" variant={isListening === 'description' ? "destructive" : "ghost"} size="icon" className="absolute top-2 right-2" onClick={() => handleMicClick('description')}>
+                    {isListening === 'description' || isTranslating === 'description' ? <Loader2 className="h-4 w-4 animate-spin" /> : <Mic className="h-4 w-4" />}
                   </Button>
                 </div>
-                 {isTranslating && (
+                 {(isTranslating === 'name' || isTranslating === 'issueType' || isTranslating === 'description') && (
                   <div className="flex items-center text-sm text-muted-foreground mt-2">
                     <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                     Translating...
@@ -297,7 +345,7 @@ export default function NewComplaintPage() {
                   </div>
                 )}
               </div>
-              <Button type="submit" className="w-full" disabled={isTranslating || isFetchingLocation}>
+              <Button type="submit" className="w-full" disabled={!!isTranslating || isFetchingLocation}>
                 {isTranslating ? 'Translating, please wait...' : isFetchingLocation ? 'Getting location...' : 'Submit Complaint'}
               </Button>
             </form>
@@ -307,3 +355,5 @@ export default function NewComplaintPage() {
     </div>
   );
 }
+
+    
