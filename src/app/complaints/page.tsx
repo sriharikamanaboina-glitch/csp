@@ -39,14 +39,14 @@ export default function ComplaintsPage() {
     setComplaints(combined);
   }, []);
 
-  const getStatusVariant = (status: string) => {
+  const getStatusVariant = (status: string): "default" | "secondary" | "destructive" | "outline" => {
     switch (status) {
       case 'Resolved':
         return 'default'; // Using default for green-like color
       case 'In Progress':
         return 'secondary';
       case 'Received':
-        return 'destructive'; // Using destructive for high visibility of new complaints
+        return 'outline'; // Changed from 'destructive' for better clarity
       default:
         return 'outline';
     }
@@ -113,5 +113,3 @@ export default function ComplaintsPage() {
     </div>
   );
 }
-
-    
