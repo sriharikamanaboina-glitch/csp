@@ -7,12 +7,16 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Megaphone, Mic, MapPin, Upload } from "lucide-react";
+import { Megaphone, Mic, MapPin, Upload, X, Image as ImageIcon } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
+import { useState } from "react";
+import Image from "next/image";
 
 export default function NewComplaintPage() {
   const { toast } = useToast();
+  const [photo, setPhoto] = useState<File | null>(null);
+  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
 
   const handleSubmit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -22,6 +26,35 @@ export default function NewComplaintPage() {
       description: "Thank you for your submission. We will look into it shortly.",
     });
   };
+
+  const handlePhotoChange = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (file) {
+      if (file.size > 4 * 1024 * 1024) { // 4MB limit
+        toast({
+          variant: "destructive",
+          title: "File too large",
+          description: "Please upload an image smaller than 4MB.",
+        });
+        return;
+      }
+      setPhoto(file);
+      const reader = new FileReader();
+      reader.onloadend = () => {
+        setPhotoPreview(reader.result as string);
+      };
+      reader.readAsDataURL(file);
+    }
+  };
+
+  const handleRemovePhoto = () => {
+    setPhoto(null);
+    setPhotoPreview(null);
+    const fileInput = document.getElementById('photo') as HTMLInputElement;
+    if(fileInput) {
+      fileInput.value = "";
+    }
+  }
 
   return (
     <div className="flex flex-col min-h-screen bg-background">
@@ -87,11 +120,21 @@ export default function NewComplaintPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="photo">Upload Photo</Label>
-                 <div className="relative border-2 border-dashed border-muted-foreground/50 rounded-lg p-6 flex flex-col items-center justify-center">
-                  <Upload className="w-8 h-8 text-muted-foreground" />
-                  <p className="text-sm text-muted-foreground mt-2">Drag & drop or click to upload</p>
-                  <Input id="photo" type="file" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" />
-                </div>
+                {photoPreview ? (
+                  <div className="relative">
+                    <Image src={photoPreview} alt="Preview" width={500} height={300} className="rounded-md object-cover w-full h-auto max-h-64" />
+                     <Button type="button" variant="destructive" size="icon" className="absolute top-2 right-2 h-7 w-7" onClick={handleRemovePhoto}>
+                      <X className="h-4 w-4" />
+                    </Button>
+                  </div>
+                ) : (
+                  <div className="relative border-2 border-dashed border-muted-foreground/50 rounded-lg p-6 flex flex-col items-center justify-center text-center">
+                    <Upload className="w-8 h-8 text-muted-foreground" />
+                    <p className="text-sm text-muted-foreground mt-2">Drag & drop or click to upload</p>
+                    <p className="text-xs text-muted-foreground mt-1">PNG, JPG, GIF up to 4MB</p>
+                    <Input id="photo" type="file" accept="image/png, image/jpeg, image/gif" className="absolute inset-0 w-full h-full opacity-0 cursor-pointer" onChange={handlePhotoChange} />
+                  </div>
+                )}
               </div>
               <Button type="submit" className="w-full">Submit Complaint</Button>
             </form>
