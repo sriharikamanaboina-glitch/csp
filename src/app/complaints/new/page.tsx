@@ -29,6 +29,7 @@ export default function NewComplaintPage() {
       description: formData.get('description') as string,
       location: formData.get('location') as string,
       photo: photoPreview,
+      status: 'Received', // Add initial status
     };
 
     // Store complaint data in session storage to pass to confirmation page
@@ -103,16 +104,16 @@ export default function NewComplaintPage() {
               </div>
               <div className="space-y-2">
                 <Label htmlFor="issue-type">Type of Issue</Label>
-                <Select name="issue-type">
+                <Select name="issue-type" required>
                   <SelectTrigger id="issue-type">
                     <SelectValue placeholder="Select issue type" />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="water">Water Supply</SelectItem>
-                    <SelectItem value="electricity">Electricity</SelectItem>
-                    <SelectItem value="roads">Roads</SelectItem>
-                    <SelectItem value="waste">Waste Management</SelectItem>
-                    <SelectItem value="other">Other</SelectItem>
+                    <SelectItem value="Water Supply">Water Supply</SelectItem>
+                    <SelectItem value="Electricity">Electricity</SelectItem>
+                    <SelectItem value="Roads">Roads</SelectItem>
+                    <SelectItem value="Waste Management">Waste Management</SelectItem>
+                    <SelectItem value="Other">Other</SelectItem>
                   </SelectContent>
                 </Select>
               </div>

@@ -5,8 +5,9 @@ import { useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Printer, Download } from 'lucide-react';
+import { Printer } from 'lucide-react';
 import Image from 'next/image';
+import { Badge } from '@/components/ui/badge';
 
 interface ComplaintData {
   name: string;
@@ -15,6 +16,7 @@ interface ComplaintData {
   location: string;
   photo?: string | null;
   submittedAt: string;
+  status: string;
 }
 
 export default function SubmittedPage() {
@@ -50,17 +52,18 @@ export default function SubmittedPage() {
   }
 
   return (
-    <div className="bg-background min-h-screen py-12 px-4 sm:px-6 lg:px-8">
+    <div className="bg-background min-h-screen py-12 px-4 sm:px-6 lg:px-8 printable-area">
       <Card className="max-w-3xl mx-auto print:shadow-none print:border-none">
-        <CardHeader className="flex flex-row items-center justify-between">
+        <CardHeader className="flex flex-row items-start justify-between">
           <div>
             <CardTitle>Complaint Submitted Successfully</CardTitle>
             <CardDescription>
               Here is a copy of your submission. You can print this page for your records.
             </CardDescription>
           </div>
-          <div className="flex gap-2 print:hidden">
-            <Button onClick={handlePrint} variant="outline" size="icon">
+          <div className="flex items-center gap-4">
+            <Badge variant="secondary">{complaintData.status}</Badge>
+            <Button onClick={handlePrint} variant="outline" size="icon" className="print:hidden">
               <Printer className="h-4 w-4" />
               <span className="sr-only">Print</span>
             </Button>
