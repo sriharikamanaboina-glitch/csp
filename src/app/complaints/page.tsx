@@ -21,7 +21,7 @@ interface Complaint {
 
 // Mock data for initial complaints, will be supplemented by local storage
 const initialComplaints: Complaint[] = [
-  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z', officerResponse: 'Officer Kumar: Acknowledged. I will have this fixed within 2 days.' },
+  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z', officerResponse: 'Officer Kumar: I will complete the work within 2 days.' },
   { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25T17:30:00.000Z', officerResponse: 'Officer Singh: The issue has been resolved as of July 26th.' },
 ];
 
