@@ -16,12 +16,13 @@ interface Complaint {
   description: string;
   status: string;
   submittedOn: string;
+  resolutionEstimate?: string;
 }
 
 // Mock data for initial complaints, will be supplemented by local storage
 const initialComplaints: Complaint[] = [
-  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z' },
-  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25T17:30:00.000Z' },
+  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z', resolutionEstimate: 'Within 2 days' },
+  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25T17:30:00.000Z', resolutionEstimate: 'Completed' },
 ];
 
 export default function ComplaintsPage() {
@@ -84,6 +85,7 @@ export default function ComplaintsPage() {
                   <TableHead>Description</TableHead>
                   <TableHead>Submitted On</TableHead>
                   <TableHead>Status</TableHead>
+                  <TableHead>Est. Resolution</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -98,11 +100,12 @@ export default function ComplaintsPage() {
                           {complaint.status}
                         </Badge>
                       </TableCell>
+                      <TableCell>{complaint.resolutionEstimate || '-'}</TableCell>
                     </TableRow>
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={4} className="text-center">No complaints submitted yet.</TableCell>
+                    <TableCell colSpan={5} className="text-center">No complaints submitted yet.</TableCell>
                   </TableRow>
                 )}
               </TableBody>
