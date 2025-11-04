@@ -16,13 +16,13 @@ interface Complaint {
   description: string;
   status: string;
   submittedOn: string;
-  resolutionEstimate?: string;
+  officerResponse?: string;
 }
 
 // Mock data for initial complaints, will be supplemented by local storage
 const initialComplaints: Complaint[] = [
-  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z', resolutionEstimate: 'Within 2 days' },
-  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25T17:30:00.000Z', resolutionEstimate: 'Completed' },
+  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z', officerResponse: 'Officer Kumar: Acknowledged. I will have this fixed within 2 days.' },
+  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25T17:30:00.000Z', officerResponse: 'Officer Singh: The issue has been resolved as of July 26th.' },
 ];
 
 export default function ComplaintsPage() {
@@ -85,7 +85,7 @@ export default function ComplaintsPage() {
                   <TableHead>Description</TableHead>
                   <TableHead>Submitted On</TableHead>
                   <TableHead>Status</TableHead>
-                  <TableHead>Est. Resolution</TableHead>
+                  <TableHead>Officer Response</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -100,7 +100,7 @@ export default function ComplaintsPage() {
                           {complaint.status}
                         </Badge>
                       </TableCell>
-                      <TableCell>{complaint.resolutionEstimate || '-'}</TableCell>
+                      <TableCell>{complaint.officerResponse || 'Awaiting assignment'}</TableCell>
                     </TableRow>
                   ))
                 ) : (
