@@ -35,7 +35,7 @@ const indianLanguages = [
 ];
 
 export default function NewComplaintPage() {
-  const { toast } = useToast();
+  const { toast, dismiss } = useToast();
   const router = useRouter();
   const [photo, setPhoto] = useState<File | null>(null);
   const [photoPreview, setPhotoPreview] = useState<string | null>(null);
@@ -214,7 +214,7 @@ export default function NewComplaintPage() {
       recognitionRef.current?.stop();
       setIsListening(null);
       if(listeningToastIdRef.current) {
-        toast.dismiss(listeningToastIdRef.current);
+        dismiss(listeningToastIdRef.current);
         listeningToastIdRef.current = null;
       }
       toast({
@@ -252,7 +252,7 @@ export default function NewComplaintPage() {
     recognition.onerror = (event: any) => {
       setIsListening(null);
       if(listeningToastIdRef.current){
-        toast.dismiss(listeningToastIdRef.current);
+        dismiss(listeningToastIdRef.current);
         listeningToastIdRef.current = null;
       } 
       toast({
@@ -583,5 +583,3 @@ export default function NewComplaintPage() {
     </div>
   );
 }
-
-    
