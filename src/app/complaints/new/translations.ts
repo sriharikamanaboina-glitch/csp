@@ -29,7 +29,12 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'Electricity',
     roads: 'Roads',
     wasteManagement: 'Waste Management',
-    other: 'Other'
+    other: 'Other',
+    emergencyContactsTitle: 'Emergency Contacts',
+    emergencyContactsInfo: 'For immediate life-threatening situations, please use the numbers below.',
+    police: 'Police',
+    fire: 'Fire',
+    ambulance: 'Ambulance',
   },
   'hi-IN': {
     pageTitle: 'नई शिकायत दर्ज करें',
@@ -60,7 +65,12 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'बिजली',
     roads: 'सड़कें',
     wasteManagement: 'कचरा प्रबंधन',
-    other: 'अन्य'
+    other: 'अन्य',
+    emergencyContactsTitle: 'आपातकालीन संपर्क',
+    emergencyContactsInfo: 'तत्काल जीवन-घातक स्थितियों के लिए, कृपया नीचे दिए गए नंबरों का उपयोग करें।',
+    police: 'पुलिस',
+    fire: 'दमकल',
+    ambulance: 'एम्बुलेंस',
   },
   'ta-IN': {
     pageTitle: 'புதிய புகாரைச் சமர்ப்பிக்கவும்',
@@ -91,7 +101,12 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'विद्युत',
     roads: 'சாலைகள்',
     wasteManagement: 'கழிவு மேலாண்மை',
-    other: 'மற்றவை'
+    other: 'மற்றவை',
+    emergencyContactsTitle: 'அவசர தொடர்பு',
+    emergencyContactsInfo: 'உடனடி உயிருக்கு ஆபத்தான சூழ்நிலைகளுக்கு, கீழே உள்ள எண்களைப் பயன்படுத்தவும்.',
+    police: 'காவல்துறை',
+    fire: 'தீயணைப்பு',
+    ambulance: 'ஆம்புலன்ஸ்',
   },
   'te-IN': {
     pageTitle: 'కొత్త ఫిర్యాదును సమర్పించండి',
@@ -122,7 +137,12 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'విద్యుత్',
     roads: 'రోడ్లు',
     wasteManagement: 'వ్యర్థ పదార్థాల నిర్వహణ',
-    other: 'ఇతర'
+    other: 'ఇతర',
+    emergencyContactsTitle: 'అత్యవసర పరిచయాలు',
+    emergencyContactsInfo: 'తక్షణ ప్రాణాంతక పరిస్థితుల కోసం, దయచేసి దిగువ సంఖ్యలను ఉపయోగించండి.',
+    police: 'పోలీస్',
+    fire: 'అగ్నిమాపక',
+    ambulance: 'అంబులెన్స్',
   },
   'bn-IN': {
     pageTitle: 'নতুন অভিযোগ জমা দিন',
@@ -153,7 +173,12 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'বিদ্যুৎ',
     roads: 'রাস্তা',
     wasteManagement: 'বর্জ্য ব্যবস্থাপনা',
-    other: 'অন্যান্য'
+    other: 'অন্যান্য',
+    emergencyContactsTitle: 'জরুরী যোগাযোগ',
+    emergencyContactsInfo: 'तत्काल जीवन-घातक स्थितियों के लिए, कृपया नीचे दिए गए नंबरों का उपयोग करें।',
+    police: 'পুলিশ',
+    fire: 'দমকল',
+    ambulance: 'অ্যাম্বুলেন্স',
   },
    'gu-IN': {
     pageTitle: 'નવી ફરિયાદ નોંધાવો',
@@ -184,7 +209,12 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'વીજળી',
     roads: 'રસ્તાઓ',
     wasteManagement: 'કચરા વ્યવસ્થાપન',
-    other: 'અન્ય'
+    other: 'અન્ય',
+    emergencyContactsTitle: 'કટોકટી સંપર્કો',
+    emergencyContactsInfo: 'તાત્કાલિક જીવલેણ પરિસ્થિતિઓ માટે, કૃપા કરીને નીચેના નંબરોનો ઉપયોગ કરો.',
+    police: 'પોલીસ',
+    fire: 'ફાયર',
+    ambulance: 'એમ્બ્યુલન્સ',
   },
   'kn-IN': {
     pageTitle: 'ಹೊಸ ದೂರನ್ನು ಸಲ್ಲಿಸಿ',
@@ -202,11 +232,11 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     normal: 'ಸಾಮಾನ್ಯ',
     emergency: 'ತುರ್ತುಸ್ಥಿತಿ',
     location: 'ಸ್ಥಳ',
-    locationPlaceholder: 'ಸ್ಥಳವನ್ನು ನಮೂದಿಸಿ ಅಥವಾ ನಕ್ಷೆಯನ್ನು ಬಳಸಿ',
+    locationPlaceholder: 'ಸ್ಥಳವನ್ನು ನಮೂدಿಸಿ ಅಥವಾ ನಕ್ಷೆಯನ್ನು ಬಳಸಿ',
     locationCaptured: 'ಸ್ಥಳವನ್ನು ಸೆರೆಹಿಡಿಯಲಾಗಿದೆ: {location}',
     mapPlaceholder: 'ನಕ್ಷೆ ಇಲ್ಲಿ ಇರುತ್ತದೆ',
-    uploadPhoto: 'ಫೋಟೋವನ್ನು ಅಪ್ಲೋಡ್ ಮಾಡಿ',
-    uploadHint: 'ಅಪ್ಲೋಡ್ ಮಾಡಲು ಎಳೆಯಿರಿ ಮತ್ತು ಬಿಡಿ ಅಥವಾ ಕ್ಲಿಕ್ ಮಾಡಿ',
+    uploadPhoto: 'ಫೋಟೋವನ್ನು ಅಪ್ಲೋడ్ ಮಾಡಿ',
+    uploadHint: 'ಅಪ್ಲೋడ్ ಮಾಡಲು ಎಳೆಯಿರಿ ಮತ್ತು ಬಿಡಿ ಅಥವಾ ಕ್ಲಿಕ್ ಮಾಡಿ',
     fileTypes: 'PNG, JPG, GIF 4MB ವರೆಗೆ',
     submitButton: 'ದೂರನ್ನು ಸಲ್ಲಿಸಿ',
     submitButtonTranslating: 'ಅನುವಾದಿಸಲಾಗುತ್ತಿದೆ, ದಯವಿಟ್ಟು ನಿರೀಕ್ಷಿಸಿ...',
@@ -215,14 +245,19 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'ವಿದ್ಯುತ್',
     roads: 'ರಸ್ತೆಗಳು',
     wasteManagement: 'ತ್ಯಾಜ್ಯ ನಿರ್ವಹಣೆ',
-    other: 'ಇತರೆ'
+    other: 'ಇತರೆ',
+    emergencyContactsTitle: 'ತುರ್ತು ಸಂಪರ್ಕಗಳು',
+    emergencyContactsInfo: 'तत्काल जीवन-घातक स्थितियों के लिए, कृपया नीचे दिए गए नंबरों का उपयोग करें।',
+    police: 'ಪೊಲೀಸ್',
+    fire: 'ಬೆಂಕಿ',
+    ambulance: 'ಆಂಬ್ಯುಲೆನ್ಸ್',
   },
   'ml-IN': {
     pageTitle: 'പുതിയ പരാതി സമർപ്പിക്കുക',
     pageDescription: 'നിങ്ങളുടെ പരാതി സമർപ്പിക്കുന്നതിന് ദയവായി താഴെയുള്ള ഫോം പൂരിപ്പിക്കുക.',
     voiceInputLanguage: 'വോയിസ് ഇൻപുട്ട് ഭാഷ',
     languageHint: 'മൈക്രോഫോൺ ഉപയോഗിക്കുന്നതിന് മുമ്പ് നിങ്ങളുടെ ഭാഷ തിരഞ്ഞെടുക്കുക.',
-    fullName: 'முழு பெயர்',
+    fullName: 'മുழு பெயர்',
     fullNamePlaceholder: 'നിങ്ങളുടെ പൂർണ്ണമായ പേര് നൽകുക അല്ലെങ്കിൽ മൈക്ക് ഉപയോഗിക്കുക',
     issueType: 'പ്രശ്നത്തിന്റെ തരം',
     issueTypePlaceholder: 'പ്രശ്നത്തിന്റെ തരം തിരഞ്ഞെടുക്കുക',
@@ -246,7 +281,12 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'വൈദ്യുതി',
     roads: 'റോഡുകൾ',
     wasteManagement: 'മാലിന്യ നിർമാർജനം',
-    other: 'മറ്റുള്ളവ'
+    other: 'മറ്റുള്ളവ',
+    emergencyContactsTitle: 'അടിയന്തര കോൺടാക്റ്റുകൾ',
+    emergencyContactsInfo: 'ഉடனടി ജീവൻ അപകടപ്പെടുത്തുന്ന സാഹചര്യങ്ങൾക്ക്, ദയവായി താഴെയുള്ള നമ്പറുകൾ ഉപയോഗിക്കുക.',
+    police: 'പോലീസ്',
+    fire: 'ഫയർ',
+    ambulance: 'ആംബുലൻസ്',
   },
   'mr-IN': {
     pageTitle: 'नवीन तक्रार नोंदवा',
@@ -277,7 +317,12 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'वीज',
     roads: 'रस्ते',
     wasteManagement: 'कचरा व्यवस्थापन',
-    other: 'इतर'
+    other: 'इतर',
+    emergencyContactsTitle: 'आपत्कालीन संपर्क',
+    emergencyContactsInfo: 'तत्काळ जीवघेण्या परिस्थितीसाठी, कृपया खालील नंबर वापरा.',
+    police: 'पोलीस',
+    fire: 'अग्निशमन',
+    ambulance: ' रुग्णवाहिका',
   },
   'pa-IN': {
     pageTitle: 'ਨਵੀਂ ਸ਼ਿਕਾਇਤ ਦਰਜ ਕਰੋ',
@@ -308,13 +353,18 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'ਬਿਜਲੀ',
     roads: 'ਸੜਕਾਂ',
     wasteManagement: 'ਕੂੜਾ ਪ੍ਰਬੰਧਨ',
-    other: 'ਹੋਰ'
+    other: 'ਹੋਰ',
+    emergencyContactsTitle: 'ਐਮਰਜੈਂਸੀ ਸੰਪਰਕ',
+    emergencyContactsInfo: 'ਤੁਰੰਤ ਜਾਨਲੇਵਾ ਸਥਿਤੀਆਂ ਲਈ, ਕਿਰਪਾ ਕਰਕੇ ਹੇਠਾਂ ਦਿੱਤੇ ਨੰਬਰਾਂ ਦੀ ਵਰਤੋਂ ਕਰੋ।',
+    police: 'ਪੁਲਿਸ',
+    fire: 'ਫਾਇਰ',
+    ambulance: 'ਐਂਬੂਲੈਂਸ',
   },
   'ur-IN': {
     pageTitle: 'نئی شکایت درج کریں',
     pageDescription: 'اپنی شکایت درج کرنے کے لیے براہ کرم نیچے دیا گیا فارم پُر کریں۔',
     voiceInputLanguage: 'صوتی ان پٹ زبان',
-    languageHint: 'مائیکروفون استعمال کرنے سے پہلے اپنی زبان منتخب کریں۔',
+    languageHint: 'مائیکروفون استعمال करने سے پہلے اپنی زبان منتخب کریں۔',
     fullName: 'پورا نام',
     fullNamePlaceholder: 'اپنا پورا نام درج کریں یا مائیک استعمال کریں۔',
     issueType: 'مسئلہ کی قسم',
@@ -330,7 +380,7 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     locationCaptured: 'مقام کیپچر ہو گیا: {location}',
     mapPlaceholder: 'نقشہ یہاں ہوگا',
     uploadPhoto: 'تصویر اپ لوڈ کریں',
-    uploadHint: 'اپ لوڈ کرنے کے لیے گھسیٹیں اور چھوڑیں یا کلک کریں۔',
+    uploadHint: 'اپ لوڈ करने کے लिए گھسیٹیں اور छोड़یں یا کلک کریں۔',
     fileTypes: 'PNG, JPG, GIF 4MB تک',
     submitButton: 'شکایت درج کریں',
     submitButtonTranslating: 'ترجمہ ہو رہا ہے، براہ کرم انتظار کریں...',
@@ -339,8 +389,11 @@ export const translations: { [key: string]: { [key: string]: string } } = {
     electricity: 'بجلی',
     roads: 'سڑکیں',
     wasteManagement: 'فضلہ کا انتظام',
-    other: 'دیگر'
+    other: 'دیگر',
+    emergencyContactsTitle: 'ہنگامی رابطے',
+    emergencyContactsInfo: 'فوری طور پر جان لیوا حالات کے لیے، براہ کرم نیچے دیے گئے نمبرز کا استعمال کریں۔',
+    police: 'پولیس',
+    fire: 'آگ',
+    ambulance: 'ایمبولینس',
   }
 };
-
-    

@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Megaphone, Mic, MapPin, Upload, X, Loader2, Camera } from "lucide-react";
+import { Megaphone, Mic, MapPin, Upload, X, Loader2, Camera, Phone } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useRef, useMemo, useEffect } from "react";
@@ -417,6 +417,19 @@ export default function NewComplaintPage() {
             <CardDescription>{t.pageDescription}</CardDescription>
           </CardHeader>
           <CardContent>
+            <Alert className="mb-6">
+              <Phone className="h-4 w-4" />
+              <AlertTitle>{t.emergencyContactsTitle}</AlertTitle>
+              <AlertDescription>
+                <p>{t.emergencyContactsInfo}</p>
+                <ul className="list-disc pl-5 mt-2 text-sm">
+                  <li><strong>{t.police}:</strong> 100 / 112</li>
+                  <li><strong>{t.fire}:</strong> 101</li>
+                  <li><strong>{t.ambulance}:</strong> 102 / 108</li>
+                </ul>
+              </AlertDescription>
+            </Alert>
+
             <form onSubmit={handleSubmit} className="space-y-6">
                <div className="space-y-2">
                 <Label htmlFor="language">{t.voiceInputLanguage}</Label>
