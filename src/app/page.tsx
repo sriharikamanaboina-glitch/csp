@@ -27,36 +27,26 @@ export default function Home() {
       <main className="flex-1">
         <section className="w-full py-12 md:py-24 lg:py-32 xl:py-48">
           <div className="container px-4 md:px-6">
-            <div className="grid gap-6 lg:grid-cols-[1fr_400px] lg:gap-12 xl:grid-cols-[1fr_600px]">
-              <Image
-                src="https://picsum.photos/seed/village/600/400"
-                alt="Hero"
-                width={600}
-                height={400}
-                className="mx-auto aspect-video overflow-hidden rounded-xl object-cover sm:w-full lg:order-last lg:aspect-square"
-                data-ai-hint="rural village"
-              />
-              <div className="flex flex-col justify-center space-y-4">
-                <div className="space-y-2">
-                  <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
-                    Make Your Voice Heard
-                  </h1>
-                  <p className="max-w-[600px] text-muted-foreground md:text-xl">
-                    Easily submit and track complaints in your local area. Our platform helps connect you with the right people to get your issues resolved.
-                  </p>
-                </div>
-                <div className="flex flex-col gap-2 min-[400px]:flex-row">
-                  <Button asChild size="lg">
-                    <Link href="/complaints/new" prefetch={false}>
-                      Submit a Complaint
-                    </Link>
-                  </Button>
-                  <Button asChild variant="outline" size="lg">
-                    <Link href="/complaints" prefetch={false}>
-                      Track Complaints
-                    </Link>
-                  </Button>
-                </div>
+            <div className="flex flex-col justify-center space-y-4 text-center">
+              <div className="space-y-2">
+                <h1 className="text-3xl font-bold tracking-tighter sm:text-5xl xl:text-6xl/none">
+                  Make Your Voice Heard
+                </h1>
+                <p className="max-w-[600px] mx-auto text-muted-foreground md:text-xl">
+                  Easily submit and track complaints in your local area. Our platform helps connect you with the right people to get your issues resolved.
+                </p>
+              </div>
+              <div className="flex flex-col gap-2 min-[400px]:flex-row justify-center">
+                <Button asChild size="lg">
+                  <Link href="/complaints/new" prefetch={false}>
+                    Submit a Complaint
+                  </Link>
+                </Button>
+                <Button asChild variant="outline" size="lg">
+                  <Link href="/complaints" prefetch={false}>
+                    Track Complaints
+                  </Link>
+                </Button>
               </div>
             </div>
           </div>
