@@ -34,6 +34,15 @@ const indianLanguages = [
   { value: "ur-IN", label: "Urdu" },
 ];
 
+const issueEmergencyContacts: { [key: string]: { name: string, phone: string, translationKey: string } | null } = {
+  "Water Supply": { name: "Water Board Helpline", phone: "1916", translationKey: 'waterDepartment' },
+  "Electricity": { name: "Electricity Helpline", phone: "1912", translationKey: 'electricityDepartment' },
+  "Roads": { name: "Municipal Corporation", phone: "155304", translationKey: 'municipalCorporation' },
+  "Waste Management": { name: "Solid Waste Management", phone: "155304", translationKey: 'wasteManagementDepartment' },
+  "Other": null,
+};
+
+
 export default function NewComplaintPage() {
   const { toast, dismiss } = useToast();
   const router = useRouter();
@@ -55,6 +64,7 @@ export default function NewComplaintPage() {
   const listeningToastIdRef = useRef<string | null>(null);
 
   const t = useMemo(() => translations[selectedLang] || translations['en-IN'], [selectedLang]);
+  const activeEmergencyContact = useMemo(() => issueEmergencyContacts[issueType] || null, [issueType]);
 
   const [showCamera, setShowCamera] = useState(false);
   const [hasCameraPermission, setHasCameraPermission] = useState<boolean | undefined>(undefined);
@@ -417,19 +427,6 @@ export default function NewComplaintPage() {
             <CardDescription>{t.pageDescription}</CardDescription>
           </CardHeader>
           <CardContent>
-            <Alert className="mb-6">
-              <Phone className="h-4 w-4" />
-              <AlertTitle>{t.emergencyContactsTitle}</AlertTitle>
-              <AlertDescription>
-                <p>{t.emergencyContactsInfo}</p>
-                <ul className="list-disc pl-5 mt-2 text-sm">
-                  <li><strong>{t.police}:</strong> 100 / 112</li>
-                  <li><strong>{t.fire}:</strong> 101</li>
-                  <li><strong>{t.ambulance}:</strong> 102 / 108</li>
-                </ul>
-              </AlertDescription>
-            </Alert>
-
             <form onSubmit={handleSubmit} className="space-y-6">
                <div className="space-y-2">
                 <Label htmlFor="language">{t.voiceInputLanguage}</Label>
@@ -482,6 +479,17 @@ export default function NewComplaintPage() {
                   </Button>
                 </div>
               </div>
+
+              {activeEmergencyContact && (
+                <Alert>
+                  <Phone className="h-4 w-4" />
+                  <AlertTitle>{t.emergencyContactForIssue}</AlertTitle>
+                  <AlertDescription>
+                    {t.emergencyContactInfo.replace('{department}', t[activeEmergencyContact.translationKey] || activeEmergencyContact.name)}: <strong>{activeEmergencyContact.phone}</strong>
+                  </AlertDescription>
+                </Alert>
+              )}
+
               <div className="space-y-2">
                 <Label htmlFor="description">{t.description}</Label>
                 <div className="relative">
@@ -596,3 +604,5 @@ export default function NewComplaintPage() {
     </div>
   );
 }
+
+    
