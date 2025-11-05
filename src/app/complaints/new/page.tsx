@@ -211,12 +211,13 @@ export default function NewComplaintPage() {
       recognitionRef.current?.stop();
       setIsListening(null);
       if(listeningToastIdRef.current) {
-        toast({
-            id: listeningToastIdRef.current,
-            title: "Stopped listening.",
-            description: "Mic was turned off.",
-        });
+        toast.dismiss(listeningToastIdRef.current);
+        listeningToastIdRef.current = null;
       }
+      toast({
+          title: "Stopped listening.",
+          description: "Mic was turned off.",
+      });
       return;
     }
 
@@ -248,20 +249,14 @@ export default function NewComplaintPage() {
     recognition.onerror = (event: any) => {
       setIsListening(null);
       if(listeningToastIdRef.current){
-        toast({
-            id: listeningToastIdRef.current,
-            variant: 'destructive',
-            title: 'Speech recognition error',
-            description: event.error === 'no-speech' ? 'No speech was detected.' : event.error,
-        });
+        toast.dismiss(listeningToastIdRef.current);
         listeningToastIdRef.current = null;
-      } else {
-        toast({
-            variant: 'destructive',
-            title: 'Speech recognition error',
-            description: event.error === 'no-speech' ? 'No speech was detected.' : event.error,
-        });
-      }
+      } 
+      toast({
+          variant: 'destructive',
+          title: 'Speech recognition error',
+          description: event.error === 'no-speech' ? 'No speech was detected.' : 'There was an error with speech recognition.',
+      });
     };
 
     recognition.onresult = async (event: any) => {
@@ -334,23 +329,52 @@ export default function NewComplaintPage() {
   const handleLocationClick = () => {
     if (navigator.geolocation) {
       setIsFetchingLocation(true);
+      toast({
+        title: "Fetching Location...",
+        description: "Please wait while we get your current location.",
+      });
       navigator.geolocation.getCurrentPosition(
-        (position) => {
+        async (position) => {
           const { latitude, longitude } = position.coords;
-          const locationString = `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`;
-          setLocation(locationString);
-          setIsFetchingLocation(false);
-          toast({
-            title: "Location detected",
-            description: "Your current location has been filled in.",
-          });
+          
+          try {
+            const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}`);
+            const data = await response.json();
+            
+            if (data && data.display_name) {
+              setLocation(data.display_name);
+              toast({
+                title: "Location Detected",
+                description: "Your address has been filled in.",
+              });
+            } else {
+              const locationString = `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`;
+              setLocation(locationString);
+              toast({
+                variant: "destructive",
+                title: "Could not find address",
+                description: "Using coordinates instead.",
+              });
+            }
+          } catch (error) {
+            console.error("Reverse geocoding error:", error);
+            const locationString = `Lat: ${latitude.toFixed(4)}, Lon: ${longitude.toFixed(4)}`;
+            setLocation(locationString);
+            toast({
+              variant: "destructive",
+              title: "Could not fetch address",
+              description: "There was an issue finding your address. Using coordinates.",
+            });
+          } finally {
+            setIsFetchingLocation(false);
+          }
         },
         (error) => {
           setIsFetchingLocation(false);
           toast({
             variant: "destructive",
-            title: "Location error",
-            description: "Could not retrieve your location. Please enter it manually.",
+            title: "Location Error",
+            description: "Could not retrieve your location. Please enter it manually or check browser permissions.",
           });
           console.error("Geolocation error:", error);
         }
@@ -358,7 +382,7 @@ export default function NewComplaintPage() {
     } else {
       toast({
         variant: "destructive",
-        title: "Geolocation not supported",
+        title: "Geolocation Not Supported",
         description: "Your browser does not support geolocation.",
       });
     }
@@ -537,5 +561,3 @@ export default function NewComplaintPage() {
     </div>
   );
 }
-
-    
