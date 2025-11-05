@@ -14,6 +14,7 @@ interface Complaint {
   id: string;
   issueType: string;
   description: string;
+  priority: 'Emergency' | 'Normal';
   status: string;
   submittedOn: string;
   officerResponse?: string;
@@ -21,8 +22,9 @@ interface Complaint {
 
 // Mock data for initial complaints, will be supplemented by local storage
 const initialComplaints: Complaint[] = [
-  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z', officerResponse: 'Public Works Dept - Officer Kumar: I will complete the work within 2 days.' },
-  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', status: 'Resolved', submittedOn: '2024-07-25T17:30:00.000Z', officerResponse: 'Electricity Board - Officer Singh: The issue has been resolved as of July 26th.' },
+  { id: '1', issueType: 'Water Supply', description: 'No water in our area for the last 3 days.', priority: 'Emergency', status: 'Received', submittedOn: '2024-07-28T09:00:00.000Z' },
+  { id: '2', issueType: 'Roads', description: 'Large pothole on the main road causing traffic issues.', priority: 'Normal', status: 'In Progress', submittedOn: '2024-07-27T10:00:00.000Z', officerResponse: 'Public Works Dept - Officer Kumar: I will complete the work within 2 days.' },
+  { id: '3', issueType: 'Electricity', description: 'Frequent power cuts in the evening.', priority: 'Normal', status: 'Resolved', submittedOn: '2024-07-25T17:30:00.000Z', officerResponse: 'Electricity Board - Officer Singh: The issue has been resolved as of July 26th.' },
 ];
 
 export default function ComplaintsPage() {
@@ -34,8 +36,13 @@ export default function ComplaintsPage() {
     // Combine initial mock data with stored data, ensuring no duplicates
     const combined = [...storedComplaints, ...initialComplaints.filter(ic => !storedComplaints.find(sc => sc.id === ic.id))];
     
-    // Sort by submission date, most recent first
-    combined.sort((a, b) => new Date(b.submittedOn).getTime() - new Date(a.submittedOn).getTime());
+    // Sort by priority then submission date
+    combined.sort((a, b) => {
+      if (a.priority === 'Emergency' && b.priority !== 'Emergency') return -1;
+      if (a.priority !== 'Emergency' && b.priority === 'Emergency') return 1;
+      return new Date(b.submittedOn).getTime() - new Date(a.submittedOn).getTime();
+    });
+
 
     setComplaints(combined);
   }, []);
@@ -50,6 +57,17 @@ export default function ComplaintsPage() {
         return 'outline';
       default:
         return 'outline';
+    }
+  }
+
+  const getPriorityVariant = (priority: string): "destructive" | "secondary" => {
+    switch (priority) {
+      case 'Emergency':
+        return 'destructive';
+      case 'Normal':
+        return 'secondary';
+      default:
+        return 'secondary';
     }
   }
   
@@ -81,6 +99,7 @@ export default function ComplaintsPage() {
             <Table>
               <TableHeader>
                 <TableRow>
+                  <TableHead>Priority</TableHead>
                   <TableHead>Issue Type</TableHead>
                   <TableHead>Description</TableHead>
                   <TableHead>Submitted On</TableHead>
@@ -92,6 +111,11 @@ export default function ComplaintsPage() {
                 {complaints.length > 0 ? (
                   complaints.map((complaint) => (
                     <TableRow key={complaint.id}>
+                       <TableCell>
+                        <Badge variant={getPriorityVariant(complaint.priority)}>
+                          {complaint.priority}
+                        </Badge>
+                      </TableCell>
                       <TableCell>{complaint.issueType}</TableCell>
                       <TableCell className="max-w-sm truncate">{complaint.description}</TableCell>
                       <TableCell>{format(new Date(complaint.submittedOn), 'PPp')}</TableCell>
@@ -105,7 +129,7 @@ export default function ComplaintsPage() {
                   ))
                 ) : (
                   <TableRow>
-                    <TableCell colSpan={5} className="text-center">No complaints submitted yet.</TableCell>
+                    <TableCell colSpan={6} className="text-center">No complaints submitted yet.</TableCell>
                   </TableRow>
                 )}
               </TableBody>
@@ -116,3 +140,5 @@ export default function ComplaintsPage() {
     </div>
   );
 }
+
+    

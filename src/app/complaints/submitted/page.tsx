@@ -16,6 +16,7 @@ interface ComplaintData {
   issueType: string;
   description: string;
   location: string;
+  priority: 'Emergency' | 'Normal';
   photo?: string | null;
   submittedOn: string;
   status: string;
@@ -46,6 +47,17 @@ export default function SubmittedPage() {
   const handlePrint = () => {
     window.print();
   };
+
+  const getPriorityVariant = (priority: string): "destructive" | "secondary" => {
+    switch (priority) {
+      case 'Emergency':
+        return 'destructive';
+      case 'Normal':
+        return 'secondary';
+      default:
+        return 'secondary';
+    }
+  }
   
   if (!complaintData) {
     return (
@@ -66,6 +78,7 @@ export default function SubmittedPage() {
             </CardDescription>
           </div>
           <div className="flex items-center gap-4">
+            <Badge variant={getPriorityVariant(complaintData.priority)}>{complaintData.priority}</Badge>
             <Badge variant="secondary">{complaintData.status}</Badge>
             <Button onClick={handlePrint} variant="outline" size="icon" className="print:hidden">
               <Printer className="h-4 w-4" />

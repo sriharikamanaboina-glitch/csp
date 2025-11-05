@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
-import { Megaphone, Mic, MapPin, Upload, X, Loader2, Camera, Video, FlipHorizontal } from "lucide-react";
+import { Megaphone, Mic, MapPin, Upload, X, Loader2, Camera } from "lucide-react";
 import Link from "next/link";
 import { useToast } from "@/hooks/use-toast";
 import { useState, useRef, useMemo, useEffect } from "react";
@@ -16,6 +16,7 @@ import { useRouter } from "next/navigation";
 import { translateComplaintDescription } from "@/ai/flows/translate-complaint-description";
 import { translations } from "./translations";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 
 type TargetField = "name" | "issueType" | "description";
 
@@ -48,6 +49,7 @@ export default function NewComplaintPage() {
   const [location, setLocation] = useState("");
   const [isFetchingLocation, setIsFetchingLocation] = useState(false);
   const [selectedLang, setSelectedLang] = useState("en-IN");
+  const [priority, setPriority] = useState("Normal");
   
   const recognitionRef = useRef<any>(null);
   const listeningToastIdRef = useRef<string | null>(null);
@@ -149,6 +151,7 @@ export default function NewComplaintPage() {
       description: description,
       location: location,
       photo: photoPreview,
+      priority: priority,
       status: 'Received',
       submittedOn: new Date().toISOString(),
     };
@@ -483,6 +486,25 @@ export default function NewComplaintPage() {
                   </Button>
                 </div>
               </div>
+                <div className="space-y-2">
+                <Label>{t.priority}</Label>
+                <RadioGroup
+                  value={priority}
+                  onValueChange={setPriority}
+                  className="flex items-center space-x-4"
+                  required
+                >
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="Normal" id="normal" />
+                    <Label htmlFor="normal" className="font-normal">{t.normal}</Label>
+                  </div>
+                  <div className="flex items-center space-x-2">
+                    <RadioGroupItem value="Emergency" id="emergency" />
+                    <Label htmlFor="emergency" className="font-normal">{t.emergency}</Label>
+                  </div>
+                </RadioGroup>
+                <CardDescription>{t.priorityHint}</CardDescription>
+              </div>
               <div className="space-y-2">
                 <Label htmlFor="location">{t.location}</Label>
                 <div className="relative">
@@ -561,3 +583,5 @@ export default function NewComplaintPage() {
     </div>
   );
 }
+
+    
