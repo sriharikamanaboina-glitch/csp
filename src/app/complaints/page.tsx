@@ -47,7 +47,7 @@ export default function ComplaintsPage() {
       case 'In Progress':
         return 'secondary';
       case 'Received':
-        return 'outline'; // Changed from 'destructive' for better clarity
+        return 'outline';
       default:
         return 'outline';
     }
